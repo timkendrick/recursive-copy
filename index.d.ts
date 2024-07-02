@@ -1,7 +1,7 @@
 import { Stats } from 'fs';
 import { Stream } from 'stream';
 
-interface Options {
+export interface Options {
 	/**
 	 * Whether to overwrite destination files.
 	 */
@@ -48,7 +48,7 @@ interface Options {
 	debug?: boolean;
 }
 
-interface CopyFn {
+export interface CopyFn {
 	(
 		source: string,
 		dest: string,
@@ -88,7 +88,7 @@ export interface CopyOperation {
 	stats: Stats;
 }
 
-type WithCopyEvents<T> = T & {
+export type WithCopyEvents<T> = T & {
 	on(event: CopyEventType.ERROR, callback: (error: Error, info: CopyErrorInfo) => void): WithCopyEvents<T>;
 	on(event: CopyEventType.COMPLETE, callback: (info: Array<CopyOperation>) => void): WithCopyEvents<T>;
 	on(event: CopyEventType.CREATE_DIRECTORY_START, callback: (info: CopyOperation) => void): WithCopyEvents<T>;
