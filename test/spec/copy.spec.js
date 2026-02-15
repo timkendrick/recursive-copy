@@ -4,13 +4,13 @@ var Promise = global.Promise || require('promise');
 
 var fs = require('fs');
 var path = require('path');
+var stream = require('stream');
 var chai = require('chai');
 var expect = chai.expect;
 var chaiAsPromised = require('chai-as-promised');
 var rimraf = require('rimraf');
 var slash = require('slash');
 var readDirFiles = require('read-dir-files');
-var through = require('through2');
 var rewire = require('rewire');
 
 var copy = rewire('../../lib/copy');
@@ -1103,8 +1103,10 @@ describe('copy()', function() {
 				{
 					transform: function(src, dest, stats) {
 						transformArguments = arguments;
-						return through(function(chunk, enc, done) {
-							done(null, chunk.toString().toUpperCase());
+						return new stream.Transform({
+							transform: function(chunk, enc, done) {
+								done(null, chunk.toString().toUpperCase());
+							}
 						});
 					}
 				}
@@ -1135,8 +1137,10 @@ describe('copy()', function() {
 				{
 					transform: function(src, dest, stats) {
 						if (path.basename(src) === 'b') { return null; }
-						return through(function(chunk, enc, done) {
-							done(null, chunk.toString().toUpperCase());
+						return new stream.Transform({
+							transform: function(chunk, enc, done) {
+								done(null, chunk.toString().toUpperCase());
+							}
 						});
 					}
 				}
@@ -1165,8 +1169,10 @@ describe('copy()', function() {
 				getDestinationPath('file'),
 				{
 					transform: function(src, dest, stats) {
-						return through(function(chunk, enc, done) {
-							done(new Error('Stream error'));
+						return new stream.Transform({
+							transform: function(chunk, enc, done) {
+								done(new Error('Stream error'));
+							}
 						});
 					}
 				}
@@ -1180,11 +1186,13 @@ describe('copy()', function() {
 				getDestinationPath('nested-directory'),
 				{
 					transform: function(src, dest, stats) {
-						return through(function(chunk, enc, done) {
-							if (src === getSourcePath('nested-directory/1/1-1/1-1-a')) {
-								done(new Error('Stream error'));
-							} else {
-								done(null, chunk);
+						return new stream.Transform({
+							transform: function(chunk, enc, done) {
+								if (src === getSourcePath('nested-directory/1/1-1/1-1-a')) {
+									done(new Error('Stream error'));
+								} else {
+									done(null, chunk);
+								}
 							}
 						});
 					}
@@ -1508,8 +1516,10 @@ describe('copy()', function() {
 				getDestinationPath('file'),
 				{
 					transform: function(src, dest, stats) {
-						return through(function(chunk, enc, done) {
-							done(new Error('Stream error'));
+						return new stream.Transform({
+							transform: function(chunk, enc, done) {
+								done(new Error('Stream error'));
+							}
 						});
 					}
 				}
