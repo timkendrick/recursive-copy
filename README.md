@@ -69,7 +69,7 @@ try {
 var copy = require('recursive-copy');
 
 var path = require('path');
-var through = require('through2');
+var stream = require('stream');
 
 var options = {
 	overwrite: true,
@@ -85,9 +85,11 @@ var options = {
 	},
 	transform: function(src, dest, stats) {
 		if (path.extname(src) !== '.txt') { return null; }
-		return through(function(chunk, enc, done)  {
-			var output = chunk.toString().toUpperCase();
-			done(null, output);
+		return new stream.Transform({
+			transform: function(chunk, enc, done) {
+				var output = chunk.toString().toUpperCase();
+				done(null, output);
+			}
 		});
 	}
 };
